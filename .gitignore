@@ -1,0 +1,11 @@
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+old_models_sklearn_1.2/
+M4-RFC-run.ipynb
+Deploy/db.sqlite3
+venv/
+.venv/
+.env
+

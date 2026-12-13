@@ -7,10 +7,11 @@ from django.forms import inlineformset_factory, models
 from . forms import CreateUserForm, UserPredictDataForm
 from django.contrib import messages
 from . models import UserPredictModel
+import os
 import joblib
 import numpy as np
 
-Model = joblib.load('G:/2023-2024/PROJECTS FOR 2023-2024/MACHINE LEARNING/ITPML04 - MACHINE FAILURE/Deploy/app1/model1.pkl')
+Model = joblib.load(os.path.join(os.path.dirname(__file__), 'model2.pkl'))
 
 
 def register(request):
