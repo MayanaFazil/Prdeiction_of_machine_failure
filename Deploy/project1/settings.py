@@ -12,20 +12,32 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 
 from pathlib import Path
 import os
+import tempfile
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Vercel sets VERCEL=1 in its environment.
+ON_VERCEL = bool(os.environ.get('VERCEL'))
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-fuk*v_u3h77fzdl053i$up%#xa4*ooqrjdv=rdhbq&bzd&x&-h'
+# Set DJANGO_SECRET_KEY in Vercel's environment variables to override this.
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-fuk*v_u3h77fzdl053i$up%#xa4*ooqrjdv=rdhbq&bzd&x&-h',
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Debug is on locally, off on Vercel (set DJANGO_DEBUG=1 there to turn it on).
+DEBUG = os.environ.get('DJANGO_DEBUG', '0' if ON_VERCEL else '1') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.vercel.app']
+
+# Vercel serves over HTTPS behind a proxy; needed for login/register/predict forms.
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -78,9 +90,16 @@ WSGI_APPLICATION = 'project1.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        # Vercel's disk is read-only except the temp folder, so the database
+        # lives there on Vercel. It starts empty and resets when Vercel
+        # restarts the app (see project1/wsgi.py, which creates the tables).
+        'NAME': Path(tempfile.gettempdir()) / 'db.sqlite3' if ON_VERCEL else BASE_DIR / 'db.sqlite3',
     }
 }
+
+if ON_VERCEL:
+    # Keep logins in a signed cookie rather than the temporary database.
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 
 # Password validation

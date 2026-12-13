@@ -1,0 +1,17 @@
+{
+  "builds": [
+    {
+      "src": "project1/wsgi.py",
+      "use": "@vercel/python",
+      "config": { "excludeFiles": "{app1/static/**,db.sqlite3,**/__pycache__/**}" }
+    },
+    {
+      "src": "app1/static/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    { "src": "/static/(.*)", "dest": "/app1/static/$1" },
+    { "src": "/(.*)", "dest": "project1/wsgi.py" }
+  ]
+}

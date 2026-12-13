@@ -135,12 +135,12 @@ def model(request):
         
         print(features)
         print(actual_output)
-        if form.is_valid():
-            print('Saving data in Form')
-            form.save()
-        data = UserPredictModel.objects.latest('id')
-        data.Failure_Type = actual_output
-        data.save()
+        # Save this prediction as a new row (the form itself never validates,
+        # because Failure_Type is not one of its inputs).
+        UserPredictModel.objects.create(
+            **{name: request.POST[name] for name in fieldss},
+            Failure_Type=actual_output,
+        )
         return render(request, 'output.html', {'form':form, 'prediction_text':actual_output})
     else:
         print('Else working')
